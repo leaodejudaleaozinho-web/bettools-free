@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BetCalc Pro - Calculadora de Apostas Múltiplas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --verde-dinheiro: #00ff88;
+            --verde-escuro: #00cc6a;
+            --preto: #0a0e0f;
+            --preto-medio: #1a1f21;
+            --preto-claro: #252b2e;
+            --dourado: #ffd700;
+            --branco: #ffffff;
+            --cinza: #a0a0a0;
+            --vermelho: #ff4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--preto) 0%, var(--preto-medio) 100%);
+            color: var(--branco);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 255, 136, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 215, 0, 0.1) 0%, transparent 50%);
+            animation: rotate 20s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ========== NOVO: BANNER FIXO DE CAPTURA ========== */
+        .lead-capture-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, var(--verde-dinheiro), var(--verde-escuro));
+            padding: 15px 20px;
+            box-shadow: 0 -5px 30px rgba(0, 255, 136, 0.4);
+            z-index: 1000;
+            transform: translateY(100%);
+            animation: slideUpBanner 0.6s ease 3s forwards;
+        }
+
+        @keyframes slideUpBanner {
+            to { transform: translateY(0); }
+        }
+
+        .banner-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .banner-text {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .banner-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            color: var(--preto);
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+        }
+
+        .banner-subtitle {
+            font-size: 0.9rem;
+            color: var(--preto);
+            opacity: 0.8;
+        }
+
+        .banner-form {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .banner-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--preto);
+            color: var(--branco);
+        }
+
+        .banner-button {
+            padding: 12px 25px;
+            background: var(--preto);
+            color: var(--verde-dinheiro);
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .banner-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .banner-close {
+            background: transparent;
+            border: none;
+            color: var(--preto);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .banner-close:hover {
+            transform: rotate(90deg);
+        }
+
+        /* ========== NOVO: POP-UP DE SAÍDA ========== */
+        .exit-popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .exit-popup-overlay.active {
+            display: flex;
+        }
+
+        .exit-popup {
+            background: linear-gradient(135deg, var(--preto-claro), var(--preto-medio));
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            border: 2px solid var(--verde-dinheiro);
+            box-shadow: 0 20px 60px rgba(0, 255, 136, 0.3);
+            position: relative;
+            animation: scaleIn 0.4s ease;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .popup-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--vermelho);
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .popup-close:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        .popup-icon {
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .popup-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            color: var(--verde-dinheiro);
+            text-align: center;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .popup-text {
+            text-align: center;
+            color: var(--cinza);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .popup-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .popup-input {
+            padding: 15px;
+            background: var(--preto);
+            border: 2px solid var(--verde-dinheiro);
+            border-radius: 10px;
+            color: var(--branco);
+            font-size: 1rem;
+        }
+
+        .popup-button {
+            padding: 18px;
+            background: linear-gradient(135deg, var(--verde-dinheiro), var(--verde-escuro));
+            border: none;
+            border-radius: 10px;
+            color: var(--preto);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+        }
+
+        .popup-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.5);
+        }
+
+        .popup-benefits {
+            background: rgba(0, 255, 136, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .popup-benefit {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: var(--branco);
+        }
+
+        .popup-benefit:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ========== NOVO: AVISO DE JOGO RESPONSÁVEL ========== */
+        .responsible-gaming {
+            background: linear-gradient(135deg, rgba(255, 68, 68, 0.1), rgba(255, 68, 68, 0.05));
+            border-left: 4px solid var(--vermelho);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s ease 1s backwards;
+        }
+
+        .responsible-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            color: var(--vermelho);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .responsible-text {
+            color: var(--cinza);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .responsible-text a {
+            color: var(--verde-dinheiro);
+            text-decoration: underline;
+        }
+
+        /* ========== NOVO: MINI TUTORIAL ========== */
+        .tutorial-section {
+            background: var(--preto-claro);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            animation: fadeIn 0.8s ease 0.6s backwards;
+        }
+
+        .tutorial-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: var(--dourado);
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tutorial-steps {
+            display: grid;
+            gap: 15px;
+        }
+
+        .tutorial-step {
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .step-number {
+            background: var(--dourado);
+            color: var(--preto);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-title {
+            font-weight: 700;
+            color: var(--branco);
+            margin-bottom: 5px;
+        }
+
+        .step-text {
+            color: var(--cinza);
+            font-size: 0.95rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease;
+            padding-bottom: 100px; /* Espaço para o banner fixo */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            background: linear-gradient(135deg, var(--verde-dinheiro), var(--dourado));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--cinza);
+            font-weight: 400;
+        }
+
+        .main-card {
+            background: var(--preto-claro);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            position: relative;
+            overflow: hidden;
+            animation: scaleIn 0.6s ease 0.2s backwards;
+        }
+
+        .main-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: var(--verde-dinheiro);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .bet-input-group {
+            background: var(--preto-medio);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--verde-dinheiro);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .bet-input-group:hover {
+            border-left-color: var(--dourado);
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        label {
+            display: block;
+            color: var(--cinza);
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            background: var(--preto);
+            border: 2px solid rgba(0, 255, 136, 0.2);
+            border-radius: 10px;
+            color: var(--branco);
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--verde-dinheiro);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+            transform: translateY(-2px);
+        }
+
+        input::placeholder {
+            color: var(--cinza);
+            opacity: 0.5;
+        }
+
+        .remove-bet {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 0, 0, 0.2);
+            border: none;
+            color: #ff4444;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .remove-bet:hover {
+            background: #ff4444;
+            color: white;
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--verde-dinheiro), var(--verde-escuro));
+            color: var(--preto);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 255, 136, 0.6);
+        }
+
+        .btn-secondary {
+            background: var(--preto-medio);
+            color: var(--branco);
+            border: 2px solid var(--verde-dinheiro);
+        }
+
+        .btn-secondary:hover {
+            background: var(--verde-dinheiro);
+            color: var(--preto);
+            transform: translateY(-3px);
+        }
+
+        .results {
+            margin-top: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, var(--preto-medio), var(--preto-claro));
+            border-radius: 15px;
+            border: 2px solid var(--dourado);
+            display: none;
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-size: 1rem;
+            color: var(--cinza);
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: var(--verde-dinheiro);
+            letter-spacing: 2px;
+        }
+
+        .result-value.big {
+            font-size: 2.5rem;
+            color: var(--dourado);
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .affiliate-section {
+            margin-top: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, var(--preto), var(--preto-medio));
+            border-radius: 15px;
+            border: 2px solid var(--dourado);
+            text-align: center;
+            animation: fadeIn 0.8s ease 0.4s backwards;
+        }
+
+        .affiliate-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: var(--dourado);
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .affiliate-subtitle {
+            color: var(--cinza);
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+
+        .affiliate-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .affiliate-card {
+            background: var(--preto-claro);
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .affiliate-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .affiliate-card:hover::before {
+            left: 100%;
+        }
+
+        .affiliate-card:hover {
+            border-color: var(--verde-dinheiro);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .affiliate-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: var(--branco);
+            margin-bottom: 10px;
+        }
+
+        .affiliate-bonus {
+            color: var(--verde-dinheiro);
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .affiliate-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, var(--verde-dinheiro), var(--verde-escuro));
+            color: var(--preto);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .affiliate-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .main-card {
+                padding: 20px;
+            }
+
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 3rem;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .banner-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .banner-form {
+                flex-direction: column;
+            }
+
+            .exit-popup {
+                padding: 25px;
+            }
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: var(--verde-dinheiro);
+            color: var(--preto);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-left: 10px;
+            animation: bounce 2s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .stake-input-wrapper {
+            margin-bottom: 30px;
+        }
+
+        .stake-input-wrapper input {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--verde-dinheiro);
+        }
+    </style>
+</head>
+<body>
+    <!-- ========== NOVO: POP-UP DE SAÍDA ========== -->
+    <div class="exit-popup-overlay" id="exitPopup">
+        <div class="exit-popup">
+            <button class="popup-close" onclick="closeExitPopup()">×</button>
+            <div class="popup-icon">🚨</div>
+            <h2 class="popup-title">ESPERA! NÃO PERCA ISSO!</h2>
+            <p class="popup-text">
+                Receba <strong style="color: var(--verde-dinheiro);">GRATUITAMENTE</strong> uma dica de aposta de valor todos os dias direto no seu WhatsApp!
+            </p>
+            
+            <div class="popup-benefits">
+                <div class="popup-benefit">
+                    ✅ Análises profissionais diárias
+                </div>
+                <div class="popup-benefit">
+                    ✅ Odds acima de 2.00 verificadas
+                </div>
+                <div class="popup-benefit">
+                    ✅ Gestão de banca inclusa
+                </div>
+                <div class="popup-benefit">
+                    ✅ 100% GRÁTIS, sem pegadinhas
+                </div>
+            </div>
+
+            <form class="popup-form" onsubmit="submitExitForm(event)">
+                <input type="tel" class="popup-input" placeholder="Seu WhatsApp (11) 99999-9999" required>
+                <button type="submit" class="popup-button">QUERO RECEBER GRÁTIS!</button>
+            </form>
+            
+            <p style="text-align: center; color: var(--cinza); font-size: 0.85rem; margin-top: 15px;">
+                Sem spam. Cancele quando quiser.
+            </p>
+        </div>
+    </div>
+
+    <!-- ========== NOVO: BANNER FIXO DE CAPTURA ========== -->
+    <div class="lead-capture-banner" id="leadBanner">
+        <div class="banner-content">
+            <div class="banner-text">
+                <div class="banner-title">📲 DICA DIÁRIA GRÁTIS NO WHATSAPP!</div>
+                <div class="banner-subtitle">Receba 1 análise profissional por dia</div>
+            </div>
+            <form class="banner-form" onsubmit="submitBannerForm(event)">
+                <input type="tel" class="banner-input" placeholder="Seu WhatsApp" required>
+                <button type="submit" class="banner-button">CADASTRAR</button>
+            </form>
+            <button class="banner-close" onclick="closeBanner()">×</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>🎯 BETCALC PRO</h1>
+            <p class="subtitle">Calculadora Profissional de Apostas Múltiplas</p>
+        </header>
+
+        <!-- ========== NOVO: AVISO DE JOGO RESPONSÁVEL ========== -->
+        <div class="responsible-gaming">
+            <div class="responsible-title">
+                ⚠️ JOGUE COM RESPONSABILIDADE
+            </div>
+            <div class="responsible-text">
+                <strong>Importante:</strong> Esta ferramenta é educacional e não garante lucros. Apostas envolvem riscos financeiros. 
+                Nunca aposte mais do que pode perder. Se você ou alguém que conhece tem problemas com jogos, 
+                busque ajuda em <a href="https://www.jogadorescomunicantes.com.br" target="_blank">Jogadores Anônimos</a> 
+                ou ligue para <strong>CVV 188</strong>. Proibido para menores de 18 anos.
+            </div>
+        </div>
+
+        <!-- ========== NOVO: MINI TUTORIAL ========== -->
+        <div class="tutorial-section">
+            <h2 class="tutorial-title">
+                📚 Como Usar Esta Calculadora
+            </h2>
+            <div class="tutorial-steps">
+                <div class="tutorial-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <div class="step-title">Defina seu investimento</div>
+                        <div class="step-text">Escolha quanto quer apostar (ex: R$ 100). Nunca ultrapasse 5% da sua banca total.</div>
+                    </div>
+                </div>
+                <div class="tutorial-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <div class="step-title">Adicione suas apostas</div>
+                        <div class="step-text">Insira os jogos e as odds de cada evento. Mínimo 2 apostas para múltipla.</div>
+                    </div>
+                </div>
+                <div class="tutorial-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <div class="step-title">Calcule o retorno</div>
+                        <div class="step-text">Clique em "Calcular Lucro" e veja sua odd total e lucro potencial.</div>
+                    </div>
+                </div>
+                <div class="tutorial-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <div class="step-title">Escolha onde apostar</div>
+                        <div class="step-text">Compare as casas abaixo e escolha a que oferece as melhores odds para seus jogos.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-card">
+            <h2 class="section-title">💰 Suas Apostas <span class="info-badge">LUCRO CALCULADO</span></h2>
+            
+            <div class="stake-input-wrapper">
+                <label>💵 Valor da Aposta (R$)</label>
+                <input type="number" id="stakeAmount" placeholder="Ex: 100.00" step="0.01" min="0" value="100">
+            </div>
+
+            <div id="betsContainer">
+                <!-- Apostas serão adicionadas aqui -->
+            </div>
+
+            <div class="button-group">
+                <button class="btn-secondary" onclick="addBet()">➕ Adicionar Aposta</button>
+                <button class="btn-primary" onclick="calculate()">🚀 Calcular Lucro</button>
+                <button class="btn-secondary" onclick="resetAll()">🔄 Resetar</button>
+            </div>
+
+            <div class="results" id="results">
+                <h2 class="section-title">📊 Seus Resultados</h2>
+                <div class="result-item">
+                    <span class="result-label">Odd Total da Múltipla:</span>
+                    <span class="result-value" id="totalOdd">0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Retorno Total:</span>
+                    <span class="result-value" id="totalReturn">R$ 0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">💎 Lucro Líquido:</span>
+                    <span class="result-value big" id="profit">R$ 0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== ATUALIZADO: SEÇÃO DE AFILIADOS COM KTO ========== -->
+        <div class="affiliate-section">
+            <h2 class="affiliate-title">🔥 MELHORES CASAS PARA APOSTAR</h2>
+            <p class="affiliate-subtitle">Escolha onde apostar e maximize seus ganhos com os melhores bônus!</p>
+            
+            <div class="affiliate-grid">
+                <!-- CARD 1: BET365 -->
+                <div class="affiliate-card">
+                    <div class="affiliate-logo">🎰 BET365</div>
+                    <div class="affiliate-bonus">Bônus até R$ 500</div>
+                    <p style="color: var(--cinza); margin-bottom: 15px; font-size: 0.9rem;">
+                        Líder mundial em apostas
+                    </p>
+                    <a href="https://www.bet365.com" target="_blank" class="affiliate-btn">
+                        APOSTAR AGORA
+                    </a>
+                </div>
+
+                <!-- CARD 2: BETANO -->
+                <div class="affiliate-card">
+                    <div class="affiliate-logo">⚽ BETANO</div>
+                    <div class="affiliate-bonus">Bônus até R$ 300</div>
+                    <p style="color: var(--cinza); margin-bottom: 15px; font-size: 0.9rem;">
+                        Parceiro do Brasileirão
+                    </p>
+                    <a href="https://www.betano.com" target="_blank" class="affiliate-btn">
+                        APOSTAR AGORA
+                    </a>
+                </div>
+
+                <!-- ========== NOVO: CARD KTO ========== -->
+                <div class="affiliate-card">
+                    <div class="affiliate-logo">🏅 KTO</div>
+                    <div class="affiliate-bonus">Aposta grátis R$ 200</div>
+                    <p style="color: var(--cinza); margin-bottom: 15px; font-size: 0.9rem;">
+                        Odds turbinadas diárias
+                    </p>
+                    <a href="https://www.kto.com" target="_blank" class="affiliate-btn">
+                        APOSTAR AGORA
+                    </a>
+                </div>
+
+                <!-- CARD 3: PIXBET -->
+                <div class="affiliate-card">
+                    <div class="affiliate-logo">⚡ PIXBET</div>
+                    <div class="affiliate-bonus">Saque em 10 min</div>
+                    <p style="color: var(--cinza); margin-bottom: 15px; font-size: 0.9rem;">
+                        Saque mais rápido do Brasil
+                    </p>
+                    <a href="https://www.pixbet.com" target="_blank" class="affiliate-btn">
+                        APOSTAR AGORA
+                    </a>
+                </div>
+
+                <!-- CARD 4: SPORTINGBET -->
+                <div class="affiliate-card">
+                    <div class="affiliate-logo">🏆 SPORTING</div>
+                    <div class="affiliate-bonus">Bônus até R$ 750</div>
+                    <p style="color: var(--cinza); margin-bottom: 15px; font-size: 0.9rem;">
+                        Cashout ao vivo
+                    </p>
+                    <a href="https://www.sportingbet.com" target="_blank" class="affiliate-btn">
+                        APOSTAR AGORA
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let betCount = 0;
+        let exitIntentShown = false;
+
+        // Adiciona 3 apostas iniciais ao carregar
+        window.onload = function() {
+            addBet();
+            addBet();
+            addBet();
+            
+            // Detecta intenção de saída
+            document.addEventListener('mouseout', handleExitIntent);
+        }
+
+        // ========== NOVO: FUNÇÕES DE CAPTURA DE LEADS ==========
+        function handleExitIntent(e) {
+            if (!exitIntentShown && e.clientY < 50) {
+                exitIntentShown = true;
+                document.getElementById('exitPopup').classList.add('active');
+            }
+        }
+
+        function closeExitPopup() {
+            document.getElementById('exitPopup').classList.remove('active');
+        }
+
+        function submitExitForm(e) {
+            e.preventDefault();
+            const phone = e.target.querySelector('input').value;
+            
+            // AQUI: Integre com seu sistema de captura (WhatsApp, email, etc.)
+            console.log('Número capturado:', phone);
+            
+            // Salva no localStorage para não mostrar novamente
+            localStorage.setItem('leadCaptured', 'true');
+            
+            // Feedback visual
+            alert('✅ Cadastro realizado! Você receberá nossa primeira dica em breve no WhatsApp!');
+            closeExitPopup();
+            closeBanner();
+        }
+
+        function submitBannerForm(e) {
+            e.preventDefault();
+            const phone = e.target.querySelector('input').value;
+            
+            // AQUI: Integre com seu sistema de captura
+            console.log('Número capturado (banner):', phone);
+            
+            localStorage.setItem('leadCaptured', 'true');
+            alert('✅ Cadastro realizado! Você receberá nossa primeira dica em breve!');
+            closeBanner();
+        }
+
+        function closeBanner() {
+            document.getElementById('leadBanner').style.display = 'none';
+        }
+
+        // Verifica se já capturou o lead antes
+        if (localStorage.getItem('leadCaptured')) {
+            exitIntentShown = true; // Não mostra pop-up
+            document.getElementById('leadBanner').style.display = 'none'; // Esconde banner
+        }
+
+        // ========== FUNÇÕES ORIGINAIS DA CALCULADORA ==========
+        function addBet() {
+            betCount++;
+            const container = document.getElementById('betsContainer');
+            
+            const betDiv = document.createElement('div');
+            betDiv.className = 'bet-input-group';
+            betDiv.id = `bet-${betCount}`;
+            betDiv.style.animationDelay = `${betCount * 0.1}s`;
+            
+            betDiv.innerHTML = `
+                <button class="remove-bet" onclick="removeBet(${betCount})" title="Remover aposta">×</button>
+                <div class="input-row">
+                    <div>
+                        <label>🏀 Jogo/Evento ${betCount}</label>
+                        <input type="text" 
+                               id="game-${betCount}" 
+                               placeholder="Ex: Flamengo vs Palmeiras"
+                               class="game-input">
+                    </div>
+                    <div>
+                        <label>📈 Odd</label>
+                        <input type="number" 
+                               id="odd-${betCount}" 
+                               placeholder="Ex: 2.50" 
+                               step="0.01" 
+                               min="1.01"
+                               class="odd-input">
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(betDiv);
+            
+            setTimeout(() => {
+                betDiv.style.animation = 'scaleIn 0.4s ease';
+            }, 10);
+        }
+
+        function removeBet(id) {
+            const betElement = document.getElementById(`bet-${id}`);
+            if (betElement) {
+                betElement.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => {
+                    betElement.remove();
+                }, 300);
+            }
+        }
+
+        function calculate() {
+            const stake = parseFloat(document.getElementById('stakeAmount').value) || 0;
+            
+            if (stake <= 0) {
+                alert('⚠️ Por favor, insira um valor de aposta válido!');
+                return;
+            }
+
+            let totalOdd = 1;
+            let validBets = 0;
+
+            for (let i = 1; i <= betCount; i++) {
+                const oddInput = document.getElementById(`odd-${i}`);
+                if (oddInput) {
+                    const odd = parseFloat(oddInput.value) || 0;
+                    if (odd > 1) {
+                        totalOdd *= odd;
+                        validBets++;
+                    }
+                }
+            }
+
+            if (validBets === 0) {
+                alert('⚠️ Por favor, adicione pelo menos uma odd válida!');
+                return;
+            }
+
+            const totalReturn = stake * totalOdd;
+            const profit = totalReturn - stake;
+
+            document.getElementById('totalOdd').textContent = totalOdd.toFixed(2);
+            document.getElementById('totalReturn').textContent = `R$ ${totalReturn.toFixed(2)}`;
+            document.getElementById('profit').textContent = `R$ ${profit.toFixed(2)}`;
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.classList.add('active');
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            if (profit > stake * 3) {
+                celebrateWin();
+            }
+        }
+
+        function resetAll() {
+            document.getElementById('stakeAmount').value = '100';
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('betsContainer').innerHTML = '';
+            betCount = 0;
+            addBet();
+            addBet();
+            addBet();
+        }
+
+        function celebrateWin() {
+            const profitElement = document.getElementById('profit');
+            profitElement.style.animation = 'none';
+            setTimeout(() => {
+                profitElement.style.animation = 'pulse 0.5s ease 3';
+            }, 10);
+        }
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeOut {
+                from { opacity: 1; transform: scale(1); }
+                to { opacity: 0; transform: scale(0.8); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
